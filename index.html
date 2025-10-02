@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-page="banach">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banach–Tarski Paradox — banach.plnt.earth</title>
+<meta name="description" content="Explainer of the Banach–Tarski paradox, its dependence on the Axiom of Choice, dimensions, amenability, and how to avoid BT. Single-file HTML with inline SVG and shared mini-site nav.">
+<style>
+  :root{
+    --bg:#0B0F19; --ink:#E6EAF2; --muted:#94A3B8; --line:rgba(255,255,255,.12);
+    --card:#0F1524; --accent:#A4E8FF; --accent2:#7dd3fc; --warn:#fca5a5; --ok:#86efac; --note:#fde68a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial}
+  a{color:var(--accent);text-decoration:none}
+
+  /* Mini-site top nav */
+  .sitebar{position:sticky;top:0;z-index:20;background:rgba(11,15,25,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .sitebar .wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 20px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#A4E8FF,#7dd3fc)}
+  nav ul{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+  nav a{display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
+  nav a:hover{background:rgba(164,232,255,.08)}
+  nav a.active{background:rgba(164,232,255,.14);border-color:rgba(164,232,255,.35)}
+
+  .wrap{max-width:900px;margin:0 auto;padding:20px}
+  header .title{font-size:28px;font-weight:800}
+  header .subtitle{color:var(--muted);margin:4px 0}
+  header .meta{font-size:14px;color:var(--muted)}
+  .comet{height:6px;background:linear-gradient(90deg,rgba(164,232,255,.25),rgba(125,211,252,.05) 70%,transparent)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+  h2{margin:22px 0 10px 0;font-size:22px}
+  h3{margin:18px 0 8px 0;font-size:18px}
+  .theorem{background:#0c182e;border:1px solid #10203e;border-radius:10px;padding:14px}
+  .proof{border-left:3px solid var(--accent);padding:8px 12px;background:rgba(164,232,255,.06);margin:10px 0}
+  .remark{color:#7dd3fc;font-style:italic;margin-top:8px}
+  .fig{background:#0b1426;border:1px solid #132243;border-radius:12px;padding:14px;margin:12px 0}
+  .fig .cap{color:#9fb7d3;font-size:13px;margin-top:6px}
+  .list{margin:.2rem 0 0 1rem}
+  footer{color:var(--muted);font-size:14px;padding:28px 0;border-top:1px solid var(--line)}
+
+  @media print {
+    .sitebar,.comet{display:none!important}
+    body{background:#fff;color:#000}
+    .card,.fig{border:1px solid #ccc;background:#fff;break-inside:avoid}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<div class="sitebar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span><span>PLNT • Infinity</span></div>
+    <nav aria-label="Site">
+      <ul>
+        <!-- EDIT these hrefs to your real domains/paths -->
+        <li><a id="nav-cantor" href="https://cantor.plnt.earth/">Cantor Infinity</a></li>
+        <li><a id="nav-choice" href="https://choice.plnt.earth/">Axiom of Choice</a></li>
+        <li><a id="nav-banach" href="https://banach.plnt.earth/">Banach–Tarski</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="title">Banach–Tarski Paradox</div>
+    <p class="subtitle">Why it depends on Choice, what dimensions matter, and how to avoid it</p>
+    <p class="meta">banach.plnt.earth — October 2025</p>
+    <div class="comet"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>Abstract</h2>
+    <p>In ZFC, a solid ball in &Ropf;<sup>3</sup> can be partitioned into finitely many non-measurable pieces and reassembled into two balls congruent to the original. This page summarizes the statement, the role of the Axiom of Choice, amenability (2D vs 3D), and routes to avoid BT by changing axioms or restricting sets.</p>
+  </section>
+
+  <section class="card">
+    <h2>Contents</h2>
+    <ul class="list">
+      <li><a href="#statement">1. Theorem (ZFC)</a></li>
+      <li><a href="#choice">2. Where Choice Appears</a></li>
+      <li><a href="#dimension">3. Dimensions &amp; Amenability</a></li>
+      <li><a href="#avoid">4. Avoiding BT</a></li>
+      <li><a href="#refs">References</a></li>
+    </ul>
+  </section>
+
+  <section id="statement" class="card">
+    <h2>1. Theorem (ZFC)</h2>
+    <div class="theorem"><strong>Banach–Tarski.</strong> In &Ropf;<sup>3</sup>, a ball can be partitioned into finitely many pairwise disjoint sets and reassembled via rotations/translations into two balls congruent to the original.</div>
+
+    <div class="fig" aria-label="Ball split and duplicate">
+      <svg viewBox="0 0 800 220" width="100%" role="img">
+        <rect x="0" y="0" width="800" height="220" rx="10" fill="#081124"/>
+        <!-- left: original ball -->
+        <circle cx="140" cy="110" r="60" fill="none" stroke="#4a688a" stroke-width="2"/>
+        <!-- partition slivers -->
+        <g stroke="#7dd3fc" stroke-width="2">
+          <path d="M140,110 L190,85 A60,60 0 0,0 140,110" fill="none"/>
+          <path d="M140,110 L95,65  A60,60 0 0,0 140,110" fill="none"/>
+          <path d="M140,110 L100,140 A60,60 0 0,0 140,110" fill="none"/>
+          <path d="M140,110 L170,155 A60,60 0 0,0 140,110" fill="none"/>
+        </g>
+        <text x="140" y="190" fill="#9fb7d3" font-size="12" text-anchor="middle">Original ball</text>
+
+        <!-- arrows -->
+        <g stroke="#86efac" stroke-width="2">
+          <line x1="220" y1="110" x2="330" y2="110"/>
+          <polygon points="330,110 320,105 320,115" fill="#86efac"/>
+          <line x1="220" y1="90" x2="330" y2="60"/>
+          <polygon points="330,60 320,55 320,65" fill="#86efac"/>
+        </g>
+
+        <!-- right: two balls -->
+        <circle cx="520" cy="90" r="50" fill="none" stroke="#4a688a" stroke-width="2"/>
+        <circle cx="650" cy="140" r="50" fill="none" stroke="#4a688a" stroke-width="2"/>
+        <text x="585" y="200" fill="#9fb7d3" font-size="12" text-anchor="middle">Two congruent copies</text>
+      </svg>
+      <div class="cap">Figure — Schematic only: real pieces are wild/non-measurable.</div>
+    </div>
+  </section>
+
+  <section id="choice" class="card">
+    <h2>2. Where Choice Appears</h2>
+    <div class="proof"><strong>Sketch.</strong> Build a paradoxical decomposition using a free subgroup of SO(3). Selecting one representative from each orbit requires an arbitrary global selector — a choice function. Without AC (or similar strength), the construction cannot proceed.</div>
+    <p class="remark">The pieces are not Lebesgue measurable, so measure additivity doesn’t constrain the result.</p>
+    <p>See <a href="https://choice.plnt.earth/">Axiom of Choice</a> for equivalents and fragments (DC, CC, Ultrafilter Lemma).</p>
+  </section>
+
+  <section id="dimension" class="card">
+    <h2>3. Dimensions &amp; Amenability</h2>
+    <ul class="list">
+      <li><strong>ℝ² (amenable):</strong> No Banach–Tarski; planar isometry group is amenable.</li>
+      <li><strong>ℝ³ and higher (non-amenable actions):</strong> BT and related paradoxes appear.</li>
+    </ul>
+  </section>
+
+  <section id="avoid" class="card">
+    <h2>4. Avoiding BT</h2>
+    <ul class="list">
+      <li><strong>Change axioms:</strong> Work in ZF or ZF+DC; in Solovay’s model (ZF + “every set of reals measurable”), BT fails.</li>
+      <li><strong>Restrict sets:</strong> Only allow measurable/Borel pieces → no paradoxical decompositions.</li>
+      <li><strong>Restrict groups:</strong> Limit to amenable group actions.</li>
+    </ul>
+  </section>
+
+  <section id="refs" class="card">
+    <h2>References</h2>
+    <ul class="list">
+      <li>Banach &amp; Tarski (1924). Sur la décomposition des ensembles de points.</li>
+      <li>Wagon, S. <em>The Banach–Tarski Paradox</em>.</li>
+      <li>Jech, T. <em>Set Theory</em>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="wrap">© 2025 Tristan White — PLNT • Infinity mini-site. Single-file HTML. No trackers.</div>
+  </footer>
+</main>
+
+<script>
+  (function(){
+    var el = document.getElementById('nav-banach');
+    if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); }
+  })();
+</script>
+</body>
+</html>
